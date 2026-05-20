@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>一封来自远方的信</title>
+  <meta property="og:title" content="一封来自远方的信" />
+  <meta property="og:description" content="点开信封，收获一份来自星空的祝福" />
+  <link rel="preconnect" href="https://fonts.googleapis.cn" />
+  <link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+  <link href="https://fonts.googleapis.cn/css2?family=Ma+Shan+Zheng&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
+  <style>
+    /* ========== Reset & Base ========== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-deep: #0a0e27;
+      --bg-mid: #111842;
+      --envelope-body: #f5e6d0;
+      --envelope-flap: #e8d5b8;
+      --envelope-inner: #d4c0a0;
+      --wax-red: #c0392b;
+      --wax-red-dark: #922b21;
+      --gold: #d4a843;
+      --gold-light: #f0d68a;
+      --letter-bg: #fefcf5;
+      --text-dark: #2c1810;
+      --text-muted: #6b5344;
+      --accent-pink: #e8a0b4;
+      --accent-rose: #d4789c;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'ZCOOL XiaoWei', serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: linear-gradient(160deg, #0a0e27 0%, #111842 40%, #0d1233 70%, #151d4a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at 30% 20%, rgba(100, 80, 160, 0.08) 0%, transparent 50%),
+                  radial-gradient(ellipse at 70% 80%, rgba(80, 60, 140, 0.06) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ========== Starry Background ========== */
+    .starfield {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff;
+      animation: twinkle var(--dur) ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: var(--min-op); transform: scale(1); }
+      100% { opacity: var(--max-op); transform: scale(1.3); }
+    }
+
+    /* Shooting star */
+    .shooting-star {
+      position: absolute;
+      width: 120px;
+      height: 2px;
+      background: linear-gradient(to right, rgba(255,255,255,0), rgba(255,255,255,0.8), rgba(255,255,255,0));
+      border-radius: 2px;
+      opacity: 0;
+      animation: shoot 3s ease-in-out infinite;
+    }
+
+    .shooting-star:nth-child(1) { top: 15%; left: -120px; animation-delay: 0s; }
+    .shooting-star:nth-child(2) { top: 35%; left: -120px; animation-delay: 4s; }
+    .shooting-star:nth-child(3) { top: 55%; left: -120px; animation-delay: 8s; }
+
+    @keyframes shoot {
+      0% { opacity: 0; transform: translateX(0) translateY(0) rotate(-30deg); }
+      5% { opacity: 1; }
+      20% { opacity: 0; transform: translateX(300px) translateY(150px) rotate(-30deg); }
+      100% { opacity: 0; }
+    }
+
+    /* Moon glow */
+    .moon-glow {
+      position: absolute;
+      top: 6%;
+      right: 8%;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,248,220,0.9) 0%, rgba(255,248,220,0.3) 40%, transparent 70%);
+      box-shadow: 0 0 40px 15px rgba(255,248,220,0.15);
+      animation: moonPulse 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes moonPulse {
+      0% { box-shadow: 0 0 40px 15px rgba(255,248,220,0.15); }
+      100% { box-shadow: 0 0 60px 25px rgba(255,248,220,0.25); }
+    }
+
+    /* ========== Main Container ========== */
+    .main-container {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 400px;
+      padding: 0 20px;
+    }
+
+    /* ========== Envelope ========== */
+    .envelope-wrapper {
+      position: relative;
+      width: 300px;
+      height: 210px;
+      perspective: 800px;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+
+    .envelope-wrapper:hover {
+      transform: scale(1.02);
+    }
+
+    .envelope-wrapper.opened {
+      pointer-events: none;
+      transition: opacity 0.8s ease 0.5s;
+      opacity: 0;
+    }
+
+    .envelope-body {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 180px;
+      background: linear-gradient(135deg, var(--envelope-body) 0%, #edd9be 50%, var(--envelope-body) 100%);
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 -2px 6px rgba(0,0,0,0.05);
+      z-index: 2;
+    }
+
+    /* Envelope inner V pattern */
+    .envelope-body::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(to bottom right, transparent 49.5%, var(--envelope-inner) 49.5%, var(--envelope-inner) 50.5%, transparent 50.5%),
+                  linear-gradient(to bottom left, transparent 49.5%, var(--envelope-inner) 49.5%, var(--envelope-inner) 50.5%, transparent 50.5%);
+      border-radius: 0 0 12px 12px;
+      opacity: 0.5;
+    }
+
+    /* Gold border decoration */
+    .envelope-body::after {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border: 1px solid var(--gold);
+      border-radius: 0 0 8px 8px;
+      opacity: 0.4;
+    }
+
+    /* Envelope flap */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 120px;
+      transform-origin: top center;
+      transform-style: preserve-3d;
+      transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 3;
+    }
+
+    .envelope-flap-front {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #d4bc9a 0%, var(--envelope-flap) 40%, var(--envelope-body) 100%);
+      clip-path: polygon(0 0, 50% 70%, 100% 0);
+      backface-visibility: hidden;
+    }
+
+    .envelope-flap-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #c4a87a 0%, #b89a6e 100%);
+      clip-path: polygon(0 0, 50% 70%, 100% 0);
+      backface-visibility: hidden;
+      transform: rotateX(180deg);
+    }
+
+    .envelope-wrapper.opened .envelope-flap {
+      transform: rotateX(-180deg);
+    }
+
+    /* Wax seal */
+    .wax-seal {
+      position: absolute;
+      bottom: 75px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, var(--wax-red), var(--wax-red-dark));
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3), inset 0 -2px 4px rgba(0,0,0,0.2), inset 0 2px 4px rgba(255,255,255,0.1);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .wax-seal::before {
+      content: '';
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.15);
+    }
+
+    .wax-seal-icon {
+      position: absolute;
+      font-size: 18px;
+      color: rgba(255,255,255,0.5);
+    }
+
+    .envelope-wrapper.opened .wax-seal {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.5) rotate(20deg);
+    }
+
+    /* Tap hint */
+    .tap-hint {
+      margin-top: 28px;
+      font-family: 'ZCOOL XiaoWei', serif;
+      font-size: 14px;
+      color: var(--gold-light);
+      opacity: 0.7;
+      animation: hintPulse 2s ease-in-out infinite;
+      text-align: center;
+      letter-spacing: 2px;
+    }
+
+    @keyframes hintPulse {
+      0%, 100% { opacity: 0.5; transform: translateY(0); }
+      50% { opacity: 0.9; transform: translateY(-3px); }
+    }
+
+    .envelope-wrapper.opened ~ .tap-hint {
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+
+    .page-title.opened {
+      opacity: 0;
+      transition: opacity 0.8s ease 0.3s;
+    }
+
+    /* ========== Letter ========== */
+    .letter-container {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0);
+      pointer-events: none;
+      transition: background 0.6s ease;
+    }
+
+    .letter-container.visible {
+      pointer-events: auto;
+      background: rgba(10, 14, 39, 0.85);
+    }
+
+    .letter {
+      position: relative;
+      width: 88vw;
+      max-width: 360px;
+      max-height: 80vh;
+      background: var(--letter-bg);
+      border-radius: 4px;
+      padding: 32px 24px 28px;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+      transform: translateY(100vh) rotate(-2deg);
+      opacity: 0;
+      transition: transform 1s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s ease;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .letter-container.visible .letter {
+      transform: translateY(0) rotate(0deg);
+      opacity: 1;
+    }
+
+    /* Letter top decoration */
+    .letter::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(to right, transparent, var(--gold), var(--accent rose), var(--gold), transparent);
+    }
+
+    /* Stamp / postmark */
+    .letter-postmark {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 50px;
+      height: 50px;
+      border: 2px solid rgba(180, 80, 80, 0.3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      color: rgba(180, 80, 80, 0.4);
+      text-align: center;
+      line-height: 1.2;
+      transform: rotate(-12deg);
+    }
+
+    .letter-salutation {
+      font-family: 'Ma Shan Zheng', cursive;
+      font-size: 18px;
+      color: var(--text-dark);
+      margin-bottom: 16px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.6s ease 0.8s;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .letter-body {
+      font-family: 'Ma Shan Zheng', cursive;
+      font-size: 14px;
+      line-height: 1.2;
+      color: var(--text-dark);
+      margin-bottom: 20px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.6s ease 1.1s;
+    }
+
+    .letter-body p {
+      margin-bottom: 10px;
+      text-indent: 2em;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .letter-highlight {
+      color: var(--accent rose);
+      font-weight: 600;
+    }
+
+    .letter-closing {
+      font-family: 'Ma Shan Zheng', cursive;
+      font-size: 16px;
+      color: var(--text-muted);
+      text-align: right;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.6s ease 1.4s;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .letter-closing .name {
+      font-size: 20px;
+      color: var(--accent rose);
+      margin-top: 8px;
+    }
+
+    .letter-date {
+      font-family: 'Ma Shan Zheng', cursive;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: right;
+      margin-top: 8px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.6s ease 1.7s;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .letter-container.visible .letter-salutation,
+    .letter-container.visible .letter-body,
+    .letter-container.visible .letter-closing,
+    .letter-container.visible .letter-date {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ========== Music Control ========== */
+    .music-btn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 200;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      opacity: 0;
+    }
+
+    .music-btn.visible {
+      opacity: 1;
+    }
+
+    .music-btn:active {
+      transform: scale(0.9);
+    }
+
+    .music-icon {
+      width: 18px;
+      height: 18px;
+      fill: var(--gold-light);
+      transition: transform 0.3s ease;
+    }
+
+    .music-btn.playing .music-icon {
+      animation: musicSpin 2s linear infinite;
+    }
+
+    @keyframes musicSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* ========== Confetti Canvas ========== */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      pointer-events: none;
+    }
+
+    /* ========== Floating Elements ========== */
+    .float-hearts {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .float-heart {
+      position: absolute;
+      bottom: -30px;
+      font-size: 20px;
+      opacity: 0;
+      animation: floatUp 4s ease-in-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translateY(0) scale(0.5) rotate(0deg); }
+      20% { opacity: 0.7; }
+      80% { opacity: 0.4; }
+      100% { opacity: 0; transform: translateY(-100vh) scale(1) rotate(20deg); }
+    }
+
+    /* ========== Entrance Animation ========== */
+    .envelope-entrance {
+      animation: envelopeEnter 1s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes envelopeEnter {
+      0% { opacity: 0; transform: translateY(40px) scale(0.8); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .title-entrance {
+      animation: titleEnter 1s ease 0.3s forwards;
+      opacity: 0;
+    }
+
+    @keyframes titleEnter {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ========== Page Title ========== */
+    .page-title {
+      font-family: 'ZCOOL XiaoWei', serif;
+      font-size: 22px;
+      color: var(--gold-light);
+      text-align: center;
+      margin-bottom: 30px;
+      letter-spacing: 3px;
+      text-shadow: 0 0 20px rgba(212, 168, 67, 0.3);
+    }
+
+    /* ========== Responsive ========== */
+    @media (max-height: 600px) {
+      .page-title { margin-bottom: 16px; font-size: 18px; }
+      .envelope-wrapper { width: 240px; height: 170px; }
+      .envelope-body { height: 145px; }
+      .envelope-flap { height: 96px; }
+      .wax-seal { bottom: 60px; width: 44px; height: 44px; }
+    }
+
+    @media (min-width: 768px) {
+      .envelope-wrapper { width: 340px; height: 240px; }
+      .envelope-body { height: 205px; }
+      .envelope-flap { height: 136px; }
+      .wax-seal { bottom: 86px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Starry Background -->
+  <div class="starfield" id="starfield">
+    <div class="shooting-star"></div>
+    <div class="shooting-star"></div>
+    <div class="shooting-star"></div>
+    <div class="moon-glow"></div>
+  </div>
+
+  <!-- Floating Hearts -->
+  <div class="float-hearts" id="floatHearts"></div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Main Content -->
+  <div class="main-container">
+    <div class="page-title title-entrance">一封来自远方的信</div>
+
+    <div class="envelope-wrapper envelope-entrance" id="envelope" role="button" aria-label="点击打开信封">
+      <div class="envelope-flap" id="envelopeFlap">
+        <div class="envelope-flap-front"></div>
+        <div class="envelope-flap-back"></div>
+      </div>
+      <div class="envelope-body"></div>
+      <div class="wax-seal">
+        <span class="wax-seal-icon">&#10084;</span>
+      </div>
+    </div>
+
+    <div class="tap-hint">轻触信封 · 拆开惊喜</div>
+  </div>
+
+  <!-- Letter -->
+  <div class="letter-container" id="letterContainer">
+    <div class="letter">
+      <div class="letter-postmark">
+        六一<br/>星空
+      </div>
+      <div class="letter-salutation">亲爱的你：</div>
+      <div class="letter-body">
+        <p>你知道吗？农历四月十六，恰好落在了六一儿童节这一天。像是宇宙悄悄安排的巧合——让大人的年纪，遇上小孩的节日。</p>
+        <p>你是<span class="letter-highlight">天外来物</span>，是星辰赠予这世界的礼物。在别人忙着长大的日子里，你依然保有最珍贵的稚气与温柔。</p>
+        <p>愿你永远不必太着急长大，愿你眼中有星光、心里有童话，愿所有美好都像这个双重庆典一样，不期而至。</p>
+        <p>生日快乐，也儿童节快乐！</p>
+        <p>这一次，请收下来自星空的祝福。</p>
+      </div>
+      <div class="letter-closing">
+        <div>永远祝你快乐的人</div>
+        <div class="name">你的好朋友</div>
+      </div>
+      <div class="letter-date">农历四月十六 · 六一儿童节</div>
+    </div>
+  </div>
+
+  <!-- Music Control -->
+  <button class="music-btn" id="musicBtn" aria-label="播放/暂停音乐">
+    <svg class="music-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+    </svg>
+  </button>
+
+  <!-- Audio -->
+  <audio id="bgMusic" loop preload="auto">
+    <source src="天外来物.mp3" type="audio/mpeg" />
+  
+
+  <script>
+    // ==================== Stars ====================
+    (function initStars() {
+      const starfield = document.getElementById('starfield');
+      const count = 80;
+      for (let i = 0; i < count; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        const size = Math.random() * 2.5 + 0.5;
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.setProperty('--dur', (Math.random() * 3 + 2) + 's');
+        star.style.setProperty('--min-op', (Math.random() * 0.3 + 0.1).toFixed(2));
+        star.style.setProperty('--max-op', (Math.random() * 0.5 + 0.5).toFixed(2));
+        star.style.animationDelay = (Math.random() * 3) + 's';
+        starfield.appendChild(star);
+      }
+    })();
+
+    // ==================== Envelope Open ====================
+    const envelope = document.getElementById('envelope');
+    const letterContainer = document.getElementById('letterContainer');
+    const musicBtn = document.getElementById('musicBtn');
+    const bgMusic = document.getElementById('bgMusic');
+    let isOpened = false;
+    let isPlaying = false;
+
+    // 统一的音乐播放函数，确保只在用户交互中调用
+    function playMusic() {
+      if (isPlaying) return;
+      bgMusic.play().then(() => {
+        isPlaying = true;
+        musicBtn.classList.add('playing');
+      }).catch(() => {
+        // 自动播放被阻止，显示音乐按钮让用户手动点击
+        musicBtn.classList.add('visible');
+      });
+    }
+
+    function openEnvelope() {
+      if (isOpened) return;
+      isOpened = true;
+
+      // 在用户点击信封的上下文中播放音乐，解决自动播放报错
+      playMusic();
+
+      // 打开信封动画
+      envelope.classList.add('opened');
+      document.querySelector('.page-title').classList.add('opened');
+
+      setTimeout(() => {
+        letterContainer.classList.add('visible');
+        musicBtn.classList.add('visible');
+        startConfetti();
+        startFloatingHearts();
+      }, 600);
+    }
+
+    envelope.addEventListener('click', openEnvelope);
+    envelope.addEventListener('touchend', function(e) {
+      e.preventDefault();
+      openEnvelope();
+    });
+
+    // 音乐按钮控制
+    musicBtn.addEventListener('click', function() {
+      if (isPlaying) {
+        bgMusic.pause();
+        isPlaying = false;
+        musicBtn.classList.remove('playing');
+      } else {
+        bgMusic.play().then(() => {
+          isPlaying = true;
+          musicBtn.classList.add('playing');
+        }).catch(() => {});
+      }
+    });
+
+    // ==================== Confetti ====================
+    function startConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const particles = [];
+      const colors = ['#d4a843', '#e8a0b4', '#f0d68a', '#c0392b', '#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff'];
+      const shapes = ['circle', 'rect', 'star'];
+
+      for (let i = 0; i < 120; i++) {
+        particles.push({
+          x: canvas.width / 2 + (Math.random() - 0.5) * 100,
+          y: canvas.height / 2,
+          vx: (Math.random() - 0.5) * 16,
+          vy: (Math.random() - 1) * 14 - 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          size: Math.random() * 6 + 3,
+          shape: shapes[Math.floor(Math.random() * shapes.length)],
+          rotation: Math.random() * 360,
+          rotationSpeed: (Math.random() - 0.5) * 10,
+          gravity: 0.15 + Math.random() * 0.1,
+          opacity: 1,
+          decay: 0.005 + Math.random() * 0.005
+        });
+      }
+
+      let animFrame;
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+
+        particles.forEach(p => {
+          if (p.opacity <= 0) return;
+          alive = true;
+
+          p.x += p.vx;
+          p.vy += p.gravity;
+          p.y += p.vy;
+          p.vx *= 0.99;
+          p.rotation += p.rotationSpeed;
+          p.opacity -= p.decay;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation * Math.PI / 180);
+          ctx.globalAlpha = Math.max(0, p.opacity);
+          ctx.fillStyle = p.color;
+
+          if (p.shape === 'circle') {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (p.shape === 'rect') {
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          } else {
+            drawStar(ctx, 0, 0, 5, p.size / 2, p.size / 4);
+            ctx.fill();
+          }
+
+          ctx.restore();
+        });
+
+        if (alive) {
+          animFrame = requestAnimationFrame(animate);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      animate();
+    }
+
+    function drawStar(ctx, cx, cy, spikes, outerR, innerR) {
+      let rot = Math.PI / 2 * 3;
+      let step = Math.PI / spikes;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerR);
+      for (let i = 0; i < spikes; i++) {
+        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+        rot += step;
+        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+        rot += step;
+      }
+      ctx.lineTo(cx, cy - outerR);
+      ctx.closePath();
+    }
+
+    // ==================== Floating Hearts ====================
+    function startFloatingHearts() {
+      const container = document.getElementById('floatHearts');
+      const emojis = ['&#10084;', '&#10029;', '&#10047;', '&#9728;'];
+      let count = 0;
+      const maxCount = 20;
+
+      const interval = setInterval(() => {
+        if (count >= maxCount) {
+          clearInterval(interval);
+          return;
+        }
+        const heart = document.createElement('div');
+        heart.className = 'float-heart';
+        heart.innerHTML = emojis[Math.floor(Math.random() * emojis.length)];
+        heart.style.left = Math.random() * 100 + '%';
+        heart.style.fontSize = (Math.random() * 14 + 12) + 'px';
+        heart.style.animationDuration = (Math.random() * 2 + 3) + 's';
+        heart.style.animationDelay = '0s';
+        container.appendChild(heart);
+
+
+        setTimeout(() => heart.remove(), 6000);
+        count++;
+      }, 400);
+    }
+
+    // ==================== Resize ====================
+    window.addEventListener('resize', function() {
+      const canvas = document.getElementById('confetti-canvas');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
